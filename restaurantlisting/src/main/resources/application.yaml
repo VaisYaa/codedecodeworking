@@ -1,0 +1,47 @@
+server:
+  port: 9091
+
+spring:
+  application:
+    name: restaurantlisting
+  datasource:
+    url: jdbc:mysql://localhost:3306/restaurantdb
+    username: root
+    password: password
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+  cloud:
+    inetutils:
+      # Ignore noisy virtual/VPN adapters (Windows/WSL2)
+      ignored-interfaces:
+        - "vEthernet.*"
+        - "VirtualBox.*"
+        - "VMware.*"
+        - "Hyper-V.*"
+      # Prefer loopback explicitly (InetUtils uses regex)
+      preferred-networks:
+        - "^127\\..*"
+
+eureka:
+  client:
+    service-url:
+      # Eureka server URL
+      defaultZone: http://localhost:8761/eureka/
+  instance:
+    # Force Eureka to publish loopback instead of your PC hostname/LAN IP
+    prefer-ip-address: false
+    #ip-address: 127.0.0.1
+    hostname: localhost
+    #instance-id: 127.0.0.1:${server.port}
+    # Nice, stable ID in dashboard
+    instance-id: localhost:${spring.application.name}:${server.port}
+    non-secure-port: ${server.port}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: env,configprops,health
